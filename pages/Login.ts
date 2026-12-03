@@ -6,6 +6,9 @@ export class Login{
      private readonly txtPass:Locator
      private readonly btnLogin:Locator
      private readonly linkForgetPass:Locator
+     private readonly txtOtp:Locator
+     private readonly btnVerifyOtp:Locator
+     private readonly linkRegisterUser:Locator
 
     constructor(private page:Page)
     {
@@ -13,6 +16,9 @@ export class Login{
         this.txtPass=page.getByRole("textbox",{name:"Password"})
         this.btnLogin=page.getByRole("button",{name:"Login →"})
         this.linkForgetPass=page.getByText("Forget password ?")
+        this.txtOtp=page.getByRole("textbox",{name:"Enter 4-Digit OTP"})
+        this.btnVerifyOtp=page.getByRole("button",{name:"Verify OTP →"})
+        this.linkRegisterUser=page.getByText("Sign Up Free")
 
     }
 
@@ -63,5 +69,22 @@ export class Login{
 
     }
 
+    async verifyOtp(otp:string)
+    {
+        await this.txtOtp.fill(otp)
+        await this.btnVerifyOtp.click()
+    }
+
+    async clickUserReg()
+    {
+        await this.linkRegisterUser.click();
+    }
+
+
+
+
+
+
+             
 
 }
