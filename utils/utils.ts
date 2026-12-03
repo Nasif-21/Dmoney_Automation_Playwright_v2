@@ -6,6 +6,7 @@ import { UserModel } from "../model/userModel";
 //Define the file directory of json with folder.
 const auth_file=path.resolve(__dirname,"../resources/localstorage.json")
 const user_file_path=path.resolve(__dirname,"../resources/userList.json")
+const customer_file_path=path.resolve(__dirname,"../resources/customerList.json")
 
 export function generateRandomNumber(min:number, max:number):number
 {
@@ -81,6 +82,28 @@ export function readJsonData():UserModel
         throw new Error("File not found, make a new json file inside resources folder")
     
     const fileContent=fs.readFileSync(user_file_path,'utf-8')
+    const jsonArray=JSON.parse(fileContent)
+    return jsonArray[jsonArray.length-1]
+}
+
+export function saveJsonDataCst(jsonObject:object):void
+{
+    if(!fs.existsSync(customer_file_path))
+        throw new Error("No json file was found, create one inside resources folder")
+        //return undefined
+
+    const fileContent=fs.readFileSync(customer_file_path,'utf-8')
+    const jsonArray:object[]=JSON.parse(fileContent)
+    jsonArray.push(jsonObject)
+    fs.writeFileSync(customer_file_path,JSON.stringify(jsonArray),'utf-8')
+}
+
+export function readJsonDataCst():UserModel
+{
+    if(!fs.readFileSync(customer_file_path))
+        throw new Error("File not found, make a new json file inside resources folder")
+    
+    const fileContent=fs.readFileSync(customer_file_path,'utf-8')
     const jsonArray=JSON.parse(fileContent)
     return jsonArray[jsonArray.length-1]
 }
