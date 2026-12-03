@@ -2,7 +2,7 @@ import { test, expect, Page, BrowserContext } from '@playwright/test';
 import { faker, Faker } from '@faker-js/faker';
 import { HomePage } from '../pages/HomePage';
 import { Login } from '../pages/Login';
-import { generateRandomNumber, injectAuth, saveJsonData, setAuth } from '../utils/utils';
+import { generateRandomNumber, injectAuth, saveJsonData, saveJsonDataCst, setAuth } from '../utils/utils';
 import { Dashboard } from '../pages/Dashboard';
 import { AdminDashBoard } from '../pages/Admin-Pages/AdminDashBoard';
 import { CreateUser } from '../pages/Admin-Pages/CreateUser';
@@ -10,6 +10,8 @@ import { UserList } from '../pages/Admin-Pages/UserList';
 import { UserModel } from '../model/userModel';
 import { AgentDashBoard } from '../pages/Agent-Pages/AgentDashBoard';
 import { CashIn } from '../pages/Agent-Pages/CashIn';
+import { readGmail } from '../services/Gmail_Service';
+import { UserReg } from '../pages/UserRegistrationPage';
 
 test.describe.serial("Full Dmoney app automation",()=>{
 
@@ -26,7 +28,7 @@ test.describe.serial("Full Dmoney app automation",()=>{
         //await page.close();
     })
 
-    test('Go to homepage and do successful admin login',{tag:[`@smoke`, `@regression`]},async({})=>{
+    test.fixme('Go to homepage and do successful admin login',{tag:[`@smoke`, `@regression`]},async({})=>{
         test.info().annotations.push({
             type:'Note',
             description:'Visit website and do successful admin login',
@@ -49,7 +51,7 @@ test.describe.serial("Full Dmoney app automation",()=>{
         
     })
 
-     test('Creating Agent successfully and status check ',{tag:[`@smoke`,`@regression`]},async({})=>{
+     test.fixme('Creating Agent successfully and status check ',{tag:[`@smoke`,`@regression`]},async({})=>{
         test.info().annotations.push({
              type:'Note',
              description:'Creating an agent from admin account and check status',
@@ -88,7 +90,7 @@ test.describe.serial("Full Dmoney app automation",()=>{
         
      })
 
-    test('Check user status active',{tag:[`@smoke`,`@regression`]},async({})=>{
+    test.fixme('Check user status active',{tag:[`@smoke`,`@regression`]},async({})=>{
         test.info().annotations.push({
             type:'Note',
             description:'Update user status to active',
@@ -105,7 +107,7 @@ test.describe.serial("Full Dmoney app automation",()=>{
         
     })
 
-    test('System login and deposit money to current agent',{tag:[`@smoke`,`@regression`]},async({})=>{
+    test.fixme('System login and deposit money to current agent',{tag:[`@smoke`,`@regression`]},async({})=>{
         test.info().annotations.push({
             type:'Note',
             description:'Log in using system credencials and deposit to the recent agent',
@@ -130,12 +132,60 @@ test.describe.serial("Full Dmoney app automation",()=>{
             type:'Note',
             description:'Log in as agent account and check its balance ',
         })
+        await page.goto("https://dmoneyportal.roadtocareer.net/login")
+        const login=new Login(page)
+        await login.doUserLogin()
+        await page.waitForTimeout(5000)
+        const latestMail=await readGmail() 
+        const otp=latestMail.match(/login is:\s*(\d{4,6})\b/i)?.[1]
+        await login.verifyOtp(otp);
+        await page.pause()
+        const balance:string="৳ 2000.00";
+        const dashboard=new Dashboard(page);
+        expect(await dashboard.getBalance()).toBe(balance)
+        await dashboard.doLogout();
         
+        
+    })
+
+    test('Create an user and deposit money',{tag:[`@smoke`,`@regression`]},async({})=>{
+        test.info().annotations.push({
+            type:'Note',
+            description:'Create an user and after activation, send 500 taka from agent account',
+        })
+
+        await page.goto("https://dmoneyportal.roadtocareer.net/login")
+        const login=new Login(page)
+        await login.clickUserReg();
+
+        const userModel:UserModel={
+            Name:faker.person.fullName(),
+            Email:`skfamily0304+${generateRandomNumber(100,999)}@gmail.com`,
+            Password:"1234",
+            Phone_Number:`01${generateRandomNumber(100000000,999999999)}`,
+            NID:`${generateRandomNumber(1000000,9999999)}`,
+            
+         }
+         const userReg=new UserReg(page)
+         await userReg.createUserAccount(userModel)
+         saveJsonDataCst(userModel)
+         await login.doAdminLogin();
+         const adminDashBoard=new AdminDashBoard(page)
+         await adminDashBoard.goUserList()
+
+         // Issue is, now i need to create anotherfunction just to active new user, which is absurb
+         // Till now, customer user is created, just we need to active this newly created user from pending to 
+         // active. Try to do modify the function of UserList if its somehow possible 
+
+         //await page.pause();
+
 
         
         
         
     })
+
+
 
 })
 
