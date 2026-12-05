@@ -1,6 +1,6 @@
 import { Page,Locator } from "@playwright/test";
 import { Dashboard } from "../Dashboard";
-import { readJsonData } from "../../utils/utils";
+import { readJsonData, readJsonDataCst } from "../../utils/utils";
 
 
 export class CashIn extends Dashboard{
@@ -20,6 +20,23 @@ export class CashIn extends Dashboard{
     async doDeposit()
     {
         const userPhn=readJsonData().Phone_Number
+        const amount=process.env.customer_balance_load
+
+        if(!userPhn||!amount)
+        {
+            throw new Error("User amount or balance not found")
+        }
+
+        await this.txtCustomerphn.fill(userPhn)
+        await this.txtAmount.fill(amount)
+        await this.btnCashIn.click()
+
+
+    }
+
+       async doDepositCst()
+    {
+        const userPhn=readJsonDataCst().Phone_Number
         const amount=process.env.agent_balance_load
 
         if(!userPhn||!amount)
