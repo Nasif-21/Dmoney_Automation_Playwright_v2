@@ -39,7 +39,7 @@ test.describe.serial("Full Dmoney app automation",()=>{
         const login=new Login(page)
         
 
-        homePage.clickLogin();
+        await homePage.clickLogin();
         
         await login.doAdminLogin();
         await page.waitForLoadState();
@@ -61,7 +61,7 @@ test.describe.serial("Full Dmoney app automation",()=>{
          const createUser=new CreateUser(page)
          
 
-        adminDashBoard.goCreateUser() 
+        await adminDashBoard.goCreateUser() 
         await page.waitForLoadState()
          const userModel:UserModel={
             Name:faker.person.fullName(),
@@ -72,7 +72,7 @@ test.describe.serial("Full Dmoney app automation",()=>{
             
          }
         
-         createUser.createNewAgentUser(userModel);
+         await createUser.createNewAgentUser(userModel);
          saveJsonData(userModel)
          await page.waitForLoadState()
          await expect(page).toHaveURL("https://dmoneyportal.roadtocareer.net/admin/users")
@@ -154,6 +154,7 @@ test.describe.serial("Full Dmoney app automation",()=>{
             description:'Create an user and after activation, send 500 taka from agent account',
         })
 
+        // Creating user from registration page 
         await page.goto("https://dmoneyportal.roadtocareer.net/login")
         const login=new Login(page)
         await login.clickUserReg();
@@ -168,20 +169,39 @@ test.describe.serial("Full Dmoney app automation",()=>{
          }
          const userReg=new UserReg(page)
          await userReg.createUserAccount(userModel)
-         saveJsonDataCst(userModel)
+         saveJsonDataCst(userModel)                       //Save user data into json file
+
+         // Do admin login and active the user and logout
          await login.doAdminLogin();
          const adminDashBoard=new AdminDashBoard(page)
          await adminDashBoard.goUserList()
+         const userList=new UserList(page)
+         await userList.activeUserStatusCst()
+         await userList.doLogout()
 
-         // Issue is, now i need to create anotherfunction just to active new user, which is absurb
-         // Till now, customer user is created, just we need to active this newly created user from pending to 
-         // active. Try to do modify the function of UserList if its somehow possible 
+         // Go to agent account
 
-         //await page.pause();
+         await login.doUserLogin();
+         await page.waitForTimeout(5000)
+         const latestMail=await readGmail() 
+         const otp=latestMail.match(/login is:\s*(\d{4,6})\b/i)?.[1]
+         await login.verifyOtp(otp)
 
+         // Deposit 500 taka to agent account
 
-        
-        
+         const agent=new AgentDashBoard(page)
+         await agent.goCashIn()
+         const cashin=new CashIn(page)
+         const previous_balance=await agent.getBalance() //Whatever it is
+         await cashin.doDepositCst()
+         await agent.goselfStatement()
+         const current_balance=await agent.getBalance();
+         const agent_deposit=process.env.customer_balance_load;
+         expect(current_balance).toBe(500)
+         // Need to do balance check after transaction
+         // Remaining is do logout, change password and try login
+         await page.pause()
+
         
     })
 
