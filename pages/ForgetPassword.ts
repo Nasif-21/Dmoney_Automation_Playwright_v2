@@ -1,4 +1,5 @@
 import { Locator,Page } from "@playwright/test";
+import { readJsonData } from "../utils/utils";
 
 export class ForgetPassword{
 
@@ -12,7 +13,7 @@ export class ForgetPassword{
 
     async getResetLink()
     {
-        await this.emailtxtBox.fill("dummyEmail@dummy.com")
-        await this.btnSendResetLink.click()
+        await this.emailtxtBox.fill(readJsonData().Email)
+        //await this.btnSendResetLink.click()
     }
 }
