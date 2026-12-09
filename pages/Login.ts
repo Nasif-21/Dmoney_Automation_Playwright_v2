@@ -15,7 +15,7 @@ export class Login{
         this.txtEmail=page.getByRole("textbox",{name:"Email or Phone Number"})
         this.txtPass=page.getByRole("textbox",{name:"Password"})
         this.btnLogin=page.getByRole("button",{name:"Login →"})
-        this.linkForgetPass=page.getByText("Forget password ?")
+        this.linkForgetPass=page.getByText('Forgot password?')
         this.txtOtp=page.getByRole("textbox",{name:"Enter 4-Digit OTP"})
         this.btnVerifyOtp=page.getByRole("button",{name:"Verify OTP →"})
         this.linkRegisterUser=page.getByText("Sign Up Free")
@@ -78,6 +78,11 @@ export class Login{
     async clickUserReg()
     {
         await this.linkRegisterUser.click();
+    }
+    
+    async forgetPassword()
+    {
+        await this.linkForgetPass.click()
     }
 
 
