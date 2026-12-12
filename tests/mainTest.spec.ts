@@ -217,13 +217,11 @@ test.describe.serial("Full Dmoney app automation",()=>{
         await login.forgetPassword()
         await page.waitForLoadState()
         const forgetPass=new ForgetPassword(page)
+        await page.waitForURL("/forgot-password")
         await forgetPass.getResetLink()
         await page.pause()
 
-        // Problem is, email is given into login, not in reset field
-        // Check the issue
-        // Nexxt work, get the link from the email and click
-        // Reset password
+        // Reset password page locator and fill with new password
         // Update password into json file 
         // Then do login with new password
         // Go to statement and print statement is csv file
