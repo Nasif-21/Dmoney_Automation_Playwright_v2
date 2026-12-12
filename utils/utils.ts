@@ -2,6 +2,7 @@ import { Page } from "@playwright/test";
 import fs from "fs"
 import path from "path";
 import { UserModel } from "../model/userModel";
+import { readGmail } from "../services/Gmail_Service";
 
 //Define the file directory of json with folder.
 const auth_file=path.resolve(__dirname,"../resources/localstorage.json")
@@ -106,4 +107,17 @@ export function readJsonDataCst():UserModel
     const fileContent=fs.readFileSync(customer_file_path,'utf-8')
     const jsonArray=JSON.parse(fileContent)
     return jsonArray[jsonArray.length-1]
+}
+
+export async function getPasswordResetLinkFromGmail(): Promise<string>
+{
+    const latestMail=await readGmail()
+    const resetLink=await latestMail.match(/https:\/\/dmoneyportal\roadtocareer\.net\/reset-password\?token=[A-Za-z0-9_-] +/)
+    
+    if(!resetLink)
+    {
+        throw new Error("No reset link was found or token got expired")
+    }
+     return resetLink[0] 
+
 }
