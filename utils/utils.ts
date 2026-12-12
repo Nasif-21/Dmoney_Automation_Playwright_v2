@@ -111,8 +111,9 @@ export function readJsonDataCst():UserModel
 
 export async function getPasswordResetLinkFromGmail(): Promise<string>
 {
-    const latestMail=await readGmail()
-    const resetLink=await latestMail.match(/https:\/\/dmoneyportal\roadtocareer\.net\/reset-password\?token=[A-Za-z0-9_-] +/)
+    const latestMail=await readGmail(true)
+    console.log(latestMail)
+    const resetLink=await latestMail.match(/https:\/\/dmoneyportal\.roadtocareer\.net\/reset-password\?token=[A-Za-z0-9_-]+/)
     
     if(!resetLink)
     {
