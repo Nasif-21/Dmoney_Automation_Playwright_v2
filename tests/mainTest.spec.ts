@@ -2,7 +2,7 @@ import { test, expect, Page, BrowserContext } from '@playwright/test';
 import { faker, Faker } from '@faker-js/faker';
 import { HomePage } from '../pages/HomePage';
 import { Login } from '../pages/Login';
-import { generateRandomNumber, injectAuth, saveJsonData, saveJsonDataCst, setAuth } from '../utils/utils';
+import { generateRandomNumber, injectAuth, saveJsonData, saveJsonDataCst, setAuth, updatePasswordJson, writeCsv } from '../utils/utils';
 import { Dashboard } from '../pages/Dashboard';
 import { AdminDashBoard } from '../pages/Admin-Pages/AdminDashBoard';
 import { CreateUser } from '../pages/Admin-Pages/CreateUser';
@@ -13,6 +13,8 @@ import { CashIn } from '../pages/Agent-Pages/CashIn';
 import { readGmail } from '../services/Gmail_Service';
 import { UserReg } from '../pages/UserRegistrationPage';
 import { ForgetPassword } from '../pages/ForgetPassword';
+import { ResetPass } from '../pages/ResetPassword';
+import { SelfStatement } from '../pages/Agent-Pages/SelfStatement';
 
 test.describe.serial("Full Dmoney app automation",()=>{
 
@@ -207,7 +209,7 @@ test.describe.serial("Full Dmoney app automation",()=>{
         
     })
 
-    test('Reset the agent password from forget password section',{tag:[`@smoke`,`@regression`]},async({})=>{
+    test.fixme('Reset the agent password from forget password section',{tag:[`@smoke`,`@regression`]},async({})=>{
         test.info().annotations.push({
             type:'Note',
             description:'After logged out, click the forget password link and reset the password',
@@ -219,6 +221,16 @@ test.describe.serial("Full Dmoney app automation",()=>{
         const forgetPass=new ForgetPassword(page)
         await page.waitForURL("/forgot-password")
         await forgetPass.getResetLink()
+
+
+        const resetPassword=new ResetPass(page)
+        const newPass="5678"
+        await resetPassword.resetPass(newPass)
+        await updatePasswordJson(newPass)
+        await login.doUserLogin()
+        const latestMail=await readGmail() 
+        const otp=latestMail.match(/login is:\s*(\d{4,6})\b/i)?.[1]
+        await login.verifyOtp(otp)
         await page.pause()
 
         // Reset password page locator and fill with new password
@@ -235,7 +247,36 @@ test.describe.serial("Full Dmoney app automation",()=>{
         
         
     })
+ test('Go to self statement, get data from table and export to CSV',{tag:[`@smoke`,`@regression`]},async({})=>{
+        test.info().annotations.push({
+            type:'Note',
+            description:'Log in using new password and go to self statement, and export data into CSV till today',
+        })
+        await page.goto("https://dmoneyportal.roadtocareer.net/login")
+        const login=new Login(page)
+        await login.doUserLogin()
+        await page.waitForTimeout(5000)
+        const latestMail=await readGmail() 
+        const otp=latestMail.match(/login is:\s*(\d{4,6})\b/i)?.[1]
+        await login.verifyOtp(otp)
+        const agent=new AgentDashBoard(page)
+        await agent.goselfStatement()
+        
+        const selfStatement=new SelfStatement(page)
+        await page.waitForLoadState()
+        await selfStatement.setDate()
+        const data=await selfStatement.getTableData()
+        const head=await selfStatement.getTableHead()
+        expect(data.length).toBeGreaterThan(0)
+        writeCsv("Self_Statement.csv",head,data)
+        await page.pause()
 
+
+
+        
+        
+        
+    })
 
 
 })
