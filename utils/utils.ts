@@ -1,5 +1,5 @@
 import { Page } from "@playwright/test";
-import fs from "fs"
+import fs, { existsSync } from "fs"
 import path from "path";
 import { UserModel } from "../model/userModel";
 import { readGmail } from "../services/Gmail_Service";
@@ -8,6 +8,7 @@ import { readGmail } from "../services/Gmail_Service";
 const auth_file=path.resolve(__dirname,"../resources/localstorage.json")
 const user_file_path=path.resolve(__dirname,"../resources/userList.json")
 const customer_file_path=path.resolve(__dirname,"../resources/customerList.json")
+const statement_file_path=path.resolve(__dirname,"../resources")
 
 export function generateRandomNumber(min:number, max:number):number
 {
@@ -101,7 +102,7 @@ export function saveJsonDataCst(jsonObject:object):void
 
 export function readJsonDataCst():UserModel
 {
-    if(!fs.readFileSync(customer_file_path))
+    if(!fs.existsSync(customer_file_path))
         throw new Error("File not found, make a new json file inside resources folder")
     
     const fileContent=fs.readFileSync(customer_file_path,'utf-8')
@@ -121,4 +122,41 @@ export async function getPasswordResetLinkFromGmail(): Promise<string>
     }
      return resetLink[0] 
 
+}
+
+export async function updatePasswordJson(newPassword:string): Promise<void>
+{
+    if(!fs.existsSync(user_file_path)){
+        throw new Error("No json file was found, create one for update")
+    }
+
+    const fileContent=fs.readFileSync(user_file_path,'utf-8')
+    const jsonArray=JSON.parse(fileContent)
+
+    jsonArray[jsonArray-1].Password=newPassword
+    fs.writeFileSync(user_file_path,JSON.stringify(jsonArray,null,2),'utf-8')
+
+
+
+}
+
+function toCsvField(value:string):string
+{
+    return `"${(value ?? "").replace(/"/g,'""')}"`
+}
+export function writeCsv(fileName:string,head:string[],data:string[][]):void
+{
+    if(head.length===0)
+        throw new Error("Table head is empty, nothing to write")
+
+    if(!fs.existsSync(statement_file_path))
+        fs.mkdirSync(statement_file_path,{recursive:true})
+
+    const lines:string[]=[]
+    lines.push(head.map(toCsvField).join(","))
+    for(const row of data)
+        lines.push(row.map(toCsvField).join(","))
+
+    const filePath=path.join(statement_file_path,fileName)
+    fs.writeFileSync(filePath,lines.join("\n"),'utf-8')
 }
