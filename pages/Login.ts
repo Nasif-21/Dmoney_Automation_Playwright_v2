@@ -54,7 +54,7 @@ export class Login{
 
     }
 
-    async doUserLogin()
+    async doUserLogin()             // This function is similar for customer login. To login as customer, just chnage readJsonData to readJsonDataCst
     {
         const userName=readJsonData().Email
         const userPass=readJsonData().Password
