@@ -18,14 +18,12 @@ export class SelfStatement extends Dashboard{
         this.toDate=page.locator('input[type="date"]').nth(1)
         this.fromDate=page.locator('input[type="date"]').nth(0)
         this.btnResetToday=page.getByRole("button",{name:"RESET TO TODAY"})
+        
+        //Getting all table locator
         const table=page.locator('table')
         this.tableHead=table.locator('thead th')
-        //const tableBody=table.locator('tbody')
-        //const tableRow=tableBody.locator('tr')
         this.tableRow=table.locator('tbody tr')
-        // this.date=page.getByRole("spinbutton",{name:"Day"})
-        // this.month=page.getByRole("spinbutton",{name:"Month"})
-        // this.year=page.getByRole("spinbutton",{name:"Year"})
+      
 
     }
 
