@@ -46,10 +46,16 @@
 ## Screenshot and recording:
 
 ### Playwright report screenshot
+<img width="1911" height="912" alt="image" src="https://github.com/user-attachments/assets/67e31bd1-a4bf-4b33-aadb-83ce77bc8ba8" />
 
 ### Allure report screenshot
+<img width="1257" height="908" alt="image" src="https://github.com/user-attachments/assets/0829789c-8f77-44ce-8415-8320c5936800" />
+<img width="498" height="917" alt="image" src="https://github.com/user-attachments/assets/305f7bec-396b-4198-863a-5ea8a8f9ae18" />
+<img width="1917" height="922" alt="image" src="https://github.com/user-attachments/assets/bf683dfb-50de-4709-bb74-57e8022f18e9" />
+
 
 ### Project video:
+https://github.com/user-attachments/assets/5e23dc44-a44f-47a8-9ffe-2192a9c754e8
 
 ## Future development plans:
 * Add a CI-CD pipeline for seamless intregration
