@@ -1,5 +1,6 @@
 import { Locator, Page } from "@playwright/test";
 import { readJsonData } from "../utils/utils";
+import { readGmail } from "../services/Gmail_Service";
 
 export class Login{
      private readonly txtEmail:Locator
@@ -67,7 +68,12 @@ export class Login{
         await this.txtPass.fill(userPass)
         await this.btnLogin.click()
 
+        await this.page.waitForTimeout(5000)
+        const latestEmail=await readGmail()
+        const otp=latestEmail.match(/login is:\s*(\d{4,6})\b/i)?.[1]
+        await this.verifyOtp(otp)
     }
+
 
     async verifyOtp(otp:string)
     {
