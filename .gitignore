@@ -11,3 +11,4 @@ allure-results
 .env
 /resources/localstorage.json
 System-Pages
+allure-report
