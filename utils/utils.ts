@@ -113,7 +113,7 @@ export function readJsonDataCst():UserModel
 export async function getPasswordResetLinkFromGmail(): Promise<string>
 {
     const latestMail=await readGmail(true)
-    console.log(latestMail)
+    //console.log(latestMail)
     const resetLink=await latestMail.match(/https:\/\/dmoneyportal\.roadtocareer\.net\/reset-password\?token=[A-Za-z0-9_-]+/)
     
     if(!resetLink)
@@ -133,7 +133,7 @@ export async function updatePasswordJson(newPassword:string): Promise<void>
     const fileContent=fs.readFileSync(user_file_path,'utf-8')
     const jsonArray=JSON.parse(fileContent)
 
-    jsonArray[jsonArray-1].Password=newPassword
+    jsonArray[jsonArray.length-1].Password=newPassword
     fs.writeFileSync(user_file_path,JSON.stringify(jsonArray,null,2),'utf-8')
 
 
