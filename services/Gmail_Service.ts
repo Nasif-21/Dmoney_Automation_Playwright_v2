@@ -2,21 +2,44 @@ import { request } from "@playwright/test";
 import * as dotenv from "dotenv"
 dotenv.config()
 
-async function fetchId()
+let lastseenId=""; //remember the last ID we returned
+
+
+async function gmailApi()
 {
-    const api=await request.newContext({
-        baseURL:"https://gmail.googleapis.com",
+  return request.newContext({
+    baseURL:"https://gmail.googleapis.com",
         extraHTTPHeaders:{
             "Authorization" : `Bearer ${process.env.gmail_access_token}`
-        }
-    });
+        },
+  });
+}
 
-    const response=await api.get("/gmail/v1/users/me/messages")
-    let data=await response.json()
-    let emailId= await data.messages[0].id;
+async function fetchId(timeout = 60000): Promise<string> {
+  const api = await gmailApi();
+  const deadline = Date.now() + timeout;
+  try {
+    while (Date.now() < deadline) {
+      const res = await api.get("/gmail/v1/users/me/messages", {
+        params: { maxResults: 1 },
+      });
+      const data = await res.json();
+      const id = data.messages?.[0]?.id;
+      if (id && id !== lastseenId) return id;
+      await new Promise(r => setTimeout(r, 3000));
+    }
+    throw new Error("No new email arrived in time");
+  } finally {
+    await api.dispose();
+  }
+}
 
-    return emailId
-
+export async function markCurrentEmailAsSeen() {
+  const api = await gmailApi();
+  const res = await api.get("/gmail/v1/users/me/messages", { params: { maxResults: 1 } });
+  const data = await res.json();
+  lastseenId = data.messages?.[0]?.id ?? "";
+  await api.dispose();
 }
 
 
@@ -33,28 +56,17 @@ async function fetchId()
 export async function readGmail(fullBody=false) {
     
       const emailId = await fetchId();
+      lastseenId=emailId;
 
-    const api = await request.newContext({
-      baseURL : "https://gmail.googleapis.com", 
-      extraHTTPHeaders : {
-        "Authorization" : `Bearer ${process.env.gmail_access_token}`
-      }
+    const api =await gmailApi()
+    try {
+    const res = await api.get("/gmail/v1/users/me/messages/" + emailId);
+    const json = await res.json();
+    return fullBody ? getfullBody(json.payload) : json.snippet;
+  } finally {
+    await api.dispose();
+  }
 
-    })
-
-
-       
-    const response = await api.get("/gmail/v1/users/me/messages/"+emailId);
-
-    const resJson = await response.json();
-
-    if(fullBody)
-    {
-      return getfullBody(resJson.payload)
-    }
-    const latestEmail = resJson.snippet ;
-
-    return latestEmail;
 
 }
 
