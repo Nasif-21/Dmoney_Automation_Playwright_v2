@@ -1,0 +1,52 @@
+# <div align=center>DMoney Automation using playwright Version 2.0</div>
+## Project Overview:
+
+## What's new:
+* Reusable component object model to use common component across the page
+* Page files are more organized and well maintained
+* Enhance functions and business logics
+* Marking every tests with header and details
+* Using industry grade locator identifier inside page classes
+* Made locators fully private, so that it cannot be accessed from outside the class
+* Secure business logic for maintaining script integrity
+* Developed timeout logic for UI based action
+* Developed API timeout issues and use custom timeout where functions are fully API dependent, not UI
+
+## Project Details:
+
+## Technology stack:
+* Typescript
+* Page Object Model (POM) for file structure
+* Component Object Model (COM) for reusable component structure 
+* JSON
+* Dotenv
+* Faker
+* GMail API
+* Allure Reporting
+
+## How to run in local machine:
+* To copy project to your local machine, go to the folder you want to make copy of this project into your local machine and open terminal or in tab write ```cmd```
+* In terminal, copy this prompt: ```git clone https://github.com/Nasif-21/Dmoney_Automation_Playwright_v2 ```
+* After getting full clone of the project, make sure to create an ``.env`` file under utils folder. Copy the data from ```.env.config``` and replace with your credentials.
+* <b>DO NOT PUSH ```.env``` FILE INTO YOUR GITHUB. IT CONTAINS SENSITIVE DATA. </b> 
+* To run the automation, simply write ```npm run test``` in terminal to get full script running
+* To run suite, simply write in terminal ```npm run regression``` for regression suite and ```npm run smoke``` for smoke suite
+* Please create ``localstorage.json``. If you want to make your own test data, in resources file, create ``userList.json`` and ``customerList.json`` to store test data.
+
+## Report generation:
+### For playwright built-in report:
+* Type ```npx playwright show report``` in your code editor terminal
+  
+### For allure result:
+* In terminal, run ```npm install --save-dev allure```
+* Then ```npm install --save-dev @playwright/test allure-playwright```
+* In your ``playwright.config.ts`` file, under reporter, write this:``` ['html'], ['allure-playwright',{outputFolder:'allure-results'}]],```
+* To run allure report, type in terminal ```npx allure serve allure-results```
+
+## Screenshot and recording:
+
+### Playwright report screenshot
+
+### Allure report screenshot
+
+### Project video:
