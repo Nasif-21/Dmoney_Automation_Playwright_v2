@@ -50,3 +50,9 @@
 ### Allure report screenshot
 
 ### Project video:
+
+## Future development plans:
+* Add a CI-CD pipeline for seamless intregration
+* Create a skill file for AI based testing
+* Enhance functions and logics
+* Make the script for robust and free from any flakyness
