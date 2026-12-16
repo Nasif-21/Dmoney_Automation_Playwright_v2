@@ -1,5 +1,10 @@
 # <div align=center>DMoney Automation using playwright Version 2.0</div>
 ## Project Overview:
+An end-to-end test automation project built with Playwright to validate the core functionalities of the DMoney Portal. The automation covers the complete Agent journey, including user registration, account activation, fund deposits, balance verification, password reset, and transaction history validation. It also extracts Self Statement data and exports it into a date-based CSV file.
+The project demonstrates practical skills in UI automation, functional testing, test validation, and automated data extraction.
+
+## Application under testing:
+DMoney Portal: https://dmoneyportal.roadtocareer.net
 
 ## What's new:
 * Reusable component object model to use common component across the page
@@ -13,7 +18,36 @@
 * Developed API timeout issues and use custom timeout where functions are fully API dependent, not UI
 
 ## Project Details:
+This project focuses on automating an end-to-end user journey of the DMoney Portal using Playwright. It simulates real-world digital financial operations, including user registration, account activation, fund deposits, balance verification, password reset, and transaction history validation.The automation starts by registering a new user with the Agent role. An Admin account is then used to activate the newly registered Agent, followed by a System account that deposits an initial balance of 2,000 Tk. The Agent subsequently logs in, verifies the available balance, and transfers 500 Tk to an existing Customer.
+The project also validates account security by resetting the Agent's password, ensuring the old password no longer works, and confirming successful login with the new password.
+Finally, the automation navigates to the Self Statement section, extracts the available transaction records, and exports the collected data into a date-based CSV file.
+### Key Features
+- User Registration: Automatically registers a new user with the Agent role.
+- Account Activation: Verifies the Agent's initial inactive status and activates the account through Admin.
+- Fund Management: Deposits 2,000 Tk into the Agent account using the System account.
+- Transaction Validation: Transfers 500 Tk from the Agent to an existing Customer and verifies transaction completion.
+- Balance Verification: Validates account balances before and after transactions.
+- Password Management: Resets the Agent password and verifies old and new password authentication.
+- Transaction History: Extracts transaction records from the Self Statement section.
+- CSV Reporting: Exports Self Statement data into a CSV file using the current date in the filename.
 
+### Automation Architecture
+* Page Object Model (POM): Implemented to organize individual application pages, maintaining page-specific locators and actions in separate classes.
+* Component Object Model (COM): Implemented for reusable UI components, particularly the Dashboard and common Navigation Bar functionalities, reducing code duplication across multiple pages.
+* Reusable Functions: Common operations such as login, logout, navigation, and frequently used UI interactions are managed through reusable methods.
+* End-to-End Workflow: Covers the complete Agent lifecycle, from registration and account activation to financial transactions and password management.
+* Dynamic Data Handling: Generates unique user information to ensure independent and consistent test execution.
+* Data Extraction & CSV Export: Extracts Self Statement records and generates a dynamically named CSV file.
+* Test Assertions: Validates account status, transaction records, balance updates, authentication, and other critical business functionalities.
+
+### Framework Structure
+The framework separates responsibilities into different layers:
+* Test Layer: Test scenarios, workflow execution, and assertions.
+* Page Layer: Individual application page structures, locators, and actions.
+* Component Layer: Shared dashboard, navigation bar, and reusable UI components.
+* Utility Layer: Common helper functions, test data management, and CSV generation.
+This approach makes the automation framework scalable, organized, and easier to maintain while minimizing redundant code.
+  
 ## Technology stack:
 * Typescript
 * Page Object Model (POM) for file structure
