@@ -10,16 +10,17 @@
     "regression": "playwright test --grep @regression",
     "debug": "playwright test --debug",
     "result": "playwright show-report",
-    "allure-result": "allure serve allure-results"
+    "allure:result": "allure serve allure-results"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
-    "@playwright/test": "^1.64.1",
+    "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.5",
-    "allure-playwright": "^3.13.0",
+    "allure": "^3.34.1",
+    "allure-playwright": "^3.16.0",
     "csv-parse": "^7.0.3",
     "tsx": "^4.23.15"
   },
