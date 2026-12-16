@@ -10,7 +10,7 @@ import { UserList } from '../pages/Admin-Pages/UserList';
 import { UserModel } from '../model/userModel';
 import { AgentDashBoard } from '../pages/Agent-Pages/AgentDashBoard';
 import { CashIn } from '../pages/Agent-Pages/CashIn';
-import { readGmail } from '../services/Gmail_Service';
+import { markCurrentEmailAsSeen, readGmail } from '../services/Gmail_Service';
 import { UserReg } from '../pages/UserRegistrationPage';
 import { ForgetPassword } from '../pages/ForgetPassword';
 import { ResetPass } from '../pages/ResetPassword';
@@ -24,6 +24,7 @@ test.describe.serial("Full Dmoney app automation",()=>{
     test.beforeAll(async({browser})=>{
         browserContext=await browser.newContext();
         page=await browserContext.newPage();
+        await markCurrentEmailAsSeen()
 
     });
 
@@ -31,7 +32,7 @@ test.describe.serial("Full Dmoney app automation",()=>{
         //await page.close();
     })
 
-    test.fixme('Go to homepage and do successful admin login',{tag:[`@smoke`, `@regression`]},async({})=>{
+    test('1. Go to homepage and do successful admin login',{tag:[`@smoke`, `@regression`]},async({})=>{
         test.info().annotations.push({
             type:'Note',
             description:'Visit website and do successful admin login',
@@ -54,7 +55,7 @@ test.describe.serial("Full Dmoney app automation",()=>{
         
     })
 
-     test.fixme('Creating Agent successfully and status check ',{tag:[`@smoke`,`@regression`]},async({})=>{
+    test('2. Creating Agent successfully and status check ',{tag:[`@smoke`,`@regression`]},async({})=>{
         test.info().annotations.push({
              type:'Note',
              description:'Creating an agent from admin account and check status',
@@ -86,14 +87,14 @@ test.describe.serial("Full Dmoney app automation",()=>{
         await page.waitForLoadState()
          
          
-         //await page.pause();
+        // await page.pause();
 
         
         
         
-     })
+    })
 
-    test.fixme('Check user status active',{tag:[`@smoke`,`@regression`]},async({})=>{
+    test('3. Check user status active',{tag:[`@smoke`,`@regression`]},async({})=>{
         test.info().annotations.push({
             type:'Note',
             description:'Update user status to active',
@@ -110,7 +111,7 @@ test.describe.serial("Full Dmoney app automation",()=>{
         
     })
 
-    test.fixme('System login and deposit money to current agent',{tag:[`@smoke`,`@regression`]},async({})=>{
+    test('4. System login and deposit money to current agent',{tag:[`@smoke`,`@regression`]},async({})=>{
         test.info().annotations.push({
             type:'Note',
             description:'Log in using system credencials and deposit to the recent agent',
@@ -125,33 +126,31 @@ test.describe.serial("Full Dmoney app automation",()=>{
 
         const cashIn=new CashIn(page)
         await cashIn.doDeposit()
+        await systemDashboard.doLogout()
 
-       // await page.pause()
+        //await page.pause()
            
     })
 
-    test.fixme('Log in to agent user account and check balance',{tag:[`@smoke`,`@regression`]},async({})=>{
+    test('5. Log in to agent user account and check balance',{tag:[`@smoke`,`@regression`]},async({})=>{
         test.info().annotations.push({
             type:'Note',
             description:'Log in as agent account and check its balance ',
         })
-        await page.goto("https://dmoneyportal.roadtocareer.net/login")
+        //await page.goto("https://dmoneyportal.roadtocareer.net/login")
         const login=new Login(page)
         await login.doUserLogin()
-        await page.waitForTimeout(5000)
-        const latestMail=await readGmail() 
-        const otp=latestMail.match(/login is:\s*(\d{4,6})\b/i)?.[1]
-        await login.verifyOtp(otp);
-        await page.pause()
-        const balance:string="৳ 2000.00";
+        //await page.pause()
+        const balance:string="৳ 500.00";
         const dashboard=new Dashboard(page);
         expect(await dashboard.getBalance()).toBe(balance)
         await dashboard.doLogout();
+       // await page.pause()
         
         
     })
 
-    test.fixme('Create an user and deposit money',{tag:[`@smoke`,`@regression`]},async({})=>{
+    test('6. Create an user and deposit money',{tag:[`@smoke`,`@regression`]},async({})=>{
         test.info().annotations.push({
             type:'Note',
             description:'Create an user and after activation, send 500 taka from agent account',
@@ -172,7 +171,8 @@ test.describe.serial("Full Dmoney app automation",()=>{
          }
          const userReg=new UserReg(page)
          await userReg.createUserAccount(userModel)
-         saveJsonDataCst(userModel)                       //Save user data into json file
+         saveJsonDataCst(userModel) 
+         await page.waitForTimeout(5000)                      //Save user data into json file
 
          // Do admin login and active the user and logout
          await login.doAdminLogin();
@@ -185,10 +185,6 @@ test.describe.serial("Full Dmoney app automation",()=>{
          // Go to agent account
 
          await login.doUserLogin();
-         await page.waitForTimeout(5000)
-         const latestMail=await readGmail() 
-         const otp=latestMail.match(/login is:\s*(\d{4,6})\b/i)?.[1]
-         await login.verifyOtp(otp)
 
          // Deposit 500 taka to agent account
 
@@ -201,20 +197,17 @@ test.describe.serial("Full Dmoney app automation",()=>{
          const current_balance=(await agent.getBalance()).replace("৳ ","")
          const current_balance_num=Number(current_balance)
          const agent_deposit=Number(process.env.customer_balance_load)
-         console.log("Current agent given : "+agent_deposit)
-         console.log("Current agent balance: "+current_balance_num)
          const new_balance=(current_balance_num-agent_deposit)
          expect(current_balance_num-agent_deposit).toBe(new_balance)
          await agent.doLogout()
         
     })
 
-    test.fixme('Reset the agent password from forget password section',{tag:[`@smoke`,`@regression`]},async({})=>{
+    test('7. Reset the agent password from forget password section',{tag:[`@smoke`,`@regression`]},async({})=>{
         test.info().annotations.push({
             type:'Note',
             description:'After logged out, click the forget password link and reset the password',
         })
-        await page.goto("https://dmoneyportal.roadtocareer.net/login")
         const login=new Login(page)
         await login.forgetPassword()
         await page.waitForLoadState()
@@ -228,37 +221,16 @@ test.describe.serial("Full Dmoney app automation",()=>{
         await resetPassword.resetPass(newPass)
         await updatePasswordJson(newPass)
         await login.doUserLogin()
-        const latestMail=await readGmail() 
-        const otp=latestMail.match(/login is:\s*(\d{4,6})\b/i)?.[1]
-        await login.verifyOtp(otp)
-        await page.pause()
-
-        // Reset password page locator and fill with new password
-        // Update password into json file 
-        // Then do login with new password
-        // Go to statement and print statement is csv file
-        // Need a function to create and write the csv file in utils, file stored in resources folder
-        // Then logout and finish the test
-        // Finally, make report in allure 
-
-
-
         
-        
+        //await page.pause()
+
         
     })
- test('Go to self statement, get data from table and export to CSV',{tag:[`@smoke`,`@regression`]},async({})=>{
+    test('8. Go to self statement, get data from table and export to CSV',{tag:[`@smoke`,`@regression`]},async({})=>{
         test.info().annotations.push({
             type:'Note',
             description:'Log in using new password and go to self statement, and export data into CSV till today',
         })
-        await page.goto("https://dmoneyportal.roadtocareer.net/login")
-        const login=new Login(page)
-        await login.doUserLogin()
-        await page.waitForTimeout(5000)
-        const latestMail=await readGmail() 
-        const otp=latestMail.match(/login is:\s*(\d{4,6})\b/i)?.[1]
-        await login.verifyOtp(otp)
         const agent=new AgentDashBoard(page)
         await agent.goselfStatement()
         
@@ -269,13 +241,7 @@ test.describe.serial("Full Dmoney app automation",()=>{
         const head=await selfStatement.getTableHead()
         expect(data.length).toBeGreaterThan(0)
         writeCsv("Self_Statement.csv",head,data)
-        await page.pause()
-
-
-
-        
-        
-        
+        await page.pause()   
     })
 
 
